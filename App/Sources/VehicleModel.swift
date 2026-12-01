@@ -1,5 +1,6 @@
 import Foundation
 import Combine
+import WidgetKit
 
 // MARK: - Fixed specification for the XEV 9e Cineluxe (your car)
 struct CarSpec {
@@ -159,7 +160,18 @@ final class VehicleStore: ObservableObject {
         return dir.appendingPathComponent("cineo_state.json")
     }
 
-    init() { load() }
+    init() { load(); pushWidget() }
+
+    /// Publish the small payload the widget reads, and ask WidgetKit to refresh.
+    func pushWidget() {
+        WidgetData(chargePct: live.chargePct,
+                   rangeKm: Int(estRangeNowKm),
+                   plugged: live.plugged,
+                   charging: live.charging,
+                   updatedAt: live.updatedAt,
+                   basis: prefs.rangeBasis.label).write()
+        WidgetCenter.shared.reloadAllTimelines()
+    }
 
     func load() {
         guard let data = try? Data(contentsOf: Self.url),
@@ -177,6 +189,7 @@ final class VehicleStore: ObservableObject {
         if let data = try? JSONEncoder.iso.encode(snap) {
             try? data.write(to: Self.url, options: .atomic)
         }
+        pushWidget()
     }
 
     private func seedIfEmpty() {

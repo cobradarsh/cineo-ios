@@ -14,8 +14,8 @@ echo "== compile (simulator, $ARCH)"
 xcrun --sdk iphonesimulator swiftc \
     -target "${ARCH}-apple-ios${MIN}-simulator" -sdk "$SDK" \
     -parse-as-library -O \
-    -framework SwiftUI -framework UIKit -framework Foundation -framework Combine \
-    App/Sources/*.swift -o "$APP/Cineo"
+    -framework SwiftUI -framework UIKit -framework Foundation -framework Combine -framework WidgetKit \
+    App/Sources/*.swift App/Shared/*.swift -o "$APP/Cineo"
 
 echo "== assets + plist + resources"
 xcrun actool App/Assets.xcassets --compile "$APP" --platform iphonesimulator \

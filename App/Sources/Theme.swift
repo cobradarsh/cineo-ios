@@ -6,7 +6,7 @@ enum AppInfo {
     static let name = "Cineo"
     static let tagline = "Your XEV 9e, beautifully."
     static let creator = "Crafted by Adarsh"
-    static let version = "1.0.0"
+    static let version = "1.1.0"
     static let bundleId = "com.cobradarsh.cineo"
     // The official app we hand off to for authorized live commands.
     static let me4uAppStoreURL = "https://apps.apple.com/in/app/me4u-mahindra-esuv-for-you/id6739521743"

@@ -16,8 +16,8 @@ xcrun --sdk iphoneos swiftc \
     -target arm64-apple-ios"$MIN_IOS" \
     -sdk "$SDK" \
     -parse-as-library -O \
-    -framework SwiftUI -framework UIKit -framework Foundation -framework Combine \
-    App/Sources/*.swift \
+    -framework SwiftUI -framework UIKit -framework Foundation -framework Combine -framework WidgetKit \
+    App/Sources/*.swift App/Shared/*.swift \
     -o "$APP/Cineo"
 
 echo "== asset catalog (icon)"
@@ -37,6 +37,24 @@ echo "== resources"
 cp App/Resources/fonts/*.ttf "$APP/"
 cp App/Resources/car/*.png "$APP/" 2>/dev/null || true
 cp App/Resources/car/*.jpg "$APP/" 2>/dev/null || true
+
+echo "== widget extension (.appex)"
+WIDGET="$APP/PlugIns/CineoWidget.appex"
+mkdir -p "$WIDGET"
+xcrun --sdk iphoneos swiftc \
+    -target arm64-apple-ios"$MIN_IOS" \
+    -sdk "$SDK" \
+    -parse-as-library -O -application-extension \
+    -framework SwiftUI -framework WidgetKit -framework Foundation \
+    App/Widget/*.swift App/Sources/Theme.swift App/Shared/*.swift \
+    -o "$WIDGET/CineoWidget"
+cp App/Widget/Info.plist "$WIDGET/Info.plist"
+plutil -lint "$WIDGET/Info.plist"
+plutil -convert binary1 "$WIDGET/Info.plist"
+cp App/Resources/fonts/*.ttf "$WIDGET/"
+printf 'XPC!????' > "$WIDGET/PkgInfo"
+codesign --force --sign - --timestamp=none --generate-entitlement-der \
+    --entitlements App/Widget/widget.entitlements "$WIDGET"
 
 echo "== sign (ad-hoc + TrollStore entitlements)"
 codesign --force --sign - --timestamp=none --generate-entitlement-der \
