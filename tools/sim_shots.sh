@@ -42,8 +42,14 @@ mkdir -p shots
 shoot () { # $1 env value  $2 out name  $3 env var name
     # --terminate-running-process = atomic relaunch, so the env (initial tab/sheet) is re-read each time.
     env "SIMCTL_CHILD_$3=$1" xcrun simctl launch --terminate-running-process "$UDID" com.cobradarsh.cineo
-    sleep 6
-    xcrun simctl io "$UDID" screenshot "shots/$2.png"
+    # Retry until the frame is a real rendered screen, not the dark launch screen (~68 KB).
+    for i in 1 2 3 4 5 6; do
+        sleep 4
+        xcrun simctl io "$UDID" screenshot "shots/$2.png" >/dev/null 2>&1 || true
+        sz=$(stat -f%z "shots/$2.png" 2>/dev/null || echo 0)
+        echo "   $2 try $i: ${sz} bytes"
+        [ "$sz" -gt 300000 ] && break
+    done
 }
 shoot home   01-home    CINEO_TAB
 shoot charge 02-charge  CINEO_TAB
