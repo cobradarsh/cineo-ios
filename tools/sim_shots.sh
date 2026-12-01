@@ -40,10 +40,9 @@ xcrun simctl install "$UDID" "$APP"
 mkdir -p shots
 # Relaunch fresh onto each tab/sheet via SIMCTL_CHILD_* env — deterministic, unlike openurl.
 shoot () { # $1 env value  $2 out name  $3 env var name
-    xcrun simctl terminate "$UDID" com.cobradarsh.cineo >/dev/null 2>&1 || true
-    sleep 1
-    env "SIMCTL_CHILD_$3=$1" xcrun simctl launch "$UDID" com.cobradarsh.cineo >/dev/null
-    sleep 4
+    # --terminate-running-process = atomic relaunch, so the env (initial tab/sheet) is re-read each time.
+    env "SIMCTL_CHILD_$3=$1" xcrun simctl launch --terminate-running-process "$UDID" com.cobradarsh.cineo
+    sleep 6
     xcrun simctl io "$UDID" screenshot "shots/$2.png"
 }
 shoot home   01-home    CINEO_TAB
