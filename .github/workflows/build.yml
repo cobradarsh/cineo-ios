@@ -1,0 +1,54 @@
+name: Build IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          swift --version
+
+      - name: Sanity
+        run: bash tests/run.sh
+
+      - name: Build (device)
+        run: bash build.sh
+
+      - name: Verify
+        run: |
+          APP=build/Payload/Cineo.app
+          xcrun lipo -info "$APP/Cineo"
+          xcrun otool -l "$APP/Cineo" | grep -A4 LC_BUILD_VERSION | head -6
+          plutil -p "$APP/Info.plist" | grep -E 'CFBundleIdentifier|CFBundleIcons|UILaunchScreen|MinimumOSVersion|CFBundleShortVersionString|UIAppFonts' || true
+          codesign -d --entitlements - --xml "$APP/Cineo" | plutil -p - || true
+          codesign --verify --verbose "$APP"
+          unzip -l build/Cineo.ipa
+          shasum -a 256 build/Cineo.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cineo
+          path: build/Cineo.ipa
+          if-no-files-found: error
+
+      - name: Simulator screenshots
+        continue-on-error: true
+        run: bash tools/sim_shots.sh
+
+      - name: Upload screenshots
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: shots/*.png
+          if-no-files-found: warn
