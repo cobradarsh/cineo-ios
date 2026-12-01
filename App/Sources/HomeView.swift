@@ -30,6 +30,16 @@ struct HomeView: View {
             case .about: AboutView()
             }
         }
+        .onAppear {
+            // CINEO_SHEET lets CI capture the sheets.
+            if sheet == nil {
+                switch ProcessInfo.processInfo.environment["CINEO_SHEET"] {
+                case "about": sheet = .about
+                case "update": sheet = .update
+                default: break
+                }
+            }
+        }
     }
 
     // MARK: Top bar

@@ -156,7 +156,7 @@ final class VehicleStore: ObservableObject {
     private var loading = false
     private static var url: URL {
         let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        return dir.appendingPathComponent("aether_state.json")
+        return dir.appendingPathComponent("cineo_state.json")
     }
 
     init() { load() }

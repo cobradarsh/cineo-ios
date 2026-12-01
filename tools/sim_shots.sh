@@ -38,13 +38,19 @@ xcrun simctl bootstatus "$UDID" -b
 xcrun simctl install "$UDID" "$APP"
 
 mkdir -p shots
-xcrun simctl launch "$UDID" com.cobradarsh.cineo
-sleep 5
-xcrun simctl io "$UDID" screenshot shots/01-home.png
-shot () { xcrun simctl openurl "$UDID" "cineo://$1" >/dev/null 2>&1 || true; sleep 2.5; xcrun simctl io "$UDID" screenshot "shots/$2.png"; }
-shot charge  02-charge
-shot trips   03-trips
-shot health  04-health
-shot remote  05-remote
-shot home    06-home-again
+# Relaunch fresh onto each tab/sheet via SIMCTL_CHILD_* env — deterministic, unlike openurl.
+shoot () { # $1 env value  $2 out name  $3 env var name
+    xcrun simctl terminate "$UDID" com.cobradarsh.cineo >/dev/null 2>&1 || true
+    sleep 1
+    env "SIMCTL_CHILD_$3=$1" xcrun simctl launch "$UDID" com.cobradarsh.cineo >/dev/null
+    sleep 4
+    xcrun simctl io "$UDID" screenshot "shots/$2.png"
+}
+shoot home   01-home    CINEO_TAB
+shoot charge 02-charge  CINEO_TAB
+shoot trips  03-trips   CINEO_TAB
+shoot health 04-health  CINEO_TAB
+shoot remote 05-remote  CINEO_TAB
+shoot about  06-about   CINEO_SHEET
+shoot update 07-update  CINEO_SHEET
 ls -la shots

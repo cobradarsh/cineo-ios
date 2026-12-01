@@ -20,7 +20,16 @@ enum Tab: Int, CaseIterable {
 }
 
 final class AppRouter: ObservableObject {
-    @Published var tab: Tab = .home
+    // CINEO_TAB lets CI launch straight onto a tab for screenshots.
+    @Published var tab: Tab = {
+        switch ProcessInfo.processInfo.environment["CINEO_TAB"] {
+        case "charge": return .charge
+        case "trips": return .trips
+        case "health": return .health
+        case "remote": return .remote
+        default: return .home
+        }
+    }()
 }
 
 @main

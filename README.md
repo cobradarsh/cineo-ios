@@ -13,7 +13,7 @@ from their cloud. Instead it gives you a far nicer cockpit around a **last‑kno
 tap‑to‑update** state, with genuinely useful offline tools — and hands off to the official
 Me4U app for any real remote command.
 
-Everything is stored on your phone (`Documents/aether_state.json`). No account, no network.
+Everything is stored on your phone (`Documents/cineo_state.json`). No account, no network.
 
 ## Sections
 
